@@ -47,6 +47,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .tk.on.A2{background:var(--a2)}.tk.on.F{background:var(--f)}.tk.on.M{background:var(--m)}
 .tk.on .sp,.tk.on .one,.tk.on .pk{color:rgba(255,255,255,.88)}
 .tk.on .tag{background:rgba(255,255,255,.22)}
+.tk.mini{cursor:default}.tk.mini .ti{font-size:15px}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.swap{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .tag{font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px;white-space:nowrap}
 details.guide{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0}
 details.guide summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px}
@@ -226,7 +229,8 @@ function autoPick(){
   day=dd;const m=d.getHours()*60+d.getMinutes(),mm=s=>{const[a,b]=s.split(":");return +a*60+ +b};
   const L=slotsOf(day);slot=L.find(x=>m<mm(x.e))||L[L.length-1];
 }
-function go(s){slot=s;misc=false;ui.day=day;ui.slot=s.id;saveUI();editId=null;renderAll()}
+var swap=false;
+function go(s){slot=s;misc=false;swap=false;ui.day=day;ui.slot=s.id;saveUI();editId=null;renderAll()}
 
 function renderDays(){for(const b of $("days").children){b.classList.toggle("on",+b.dataset.d===day);b.setAttribute("aria-pressed",+b.dataset.d===day)}}
 function renderStrip(){
@@ -237,7 +241,9 @@ function renderStrip(){
 function renderSlot(){
   if(misc){$("slot").innerHTML=`<div class="slothead">${MISC.ti}：${MISC.sp}</div>`;return}
   const pid=ui.picks[slot.id];
-  $("slot").innerHTML=`<div class="slothead">Day ${slot.d}・${slot.t}–${slot.e}　${pid?"點別張換場，再點一次取消":"點一場來聽"}</div><div class="cards">`+slot.list.map(s=>{const on=pid===s.id,c=cnt(s.id);
+  if(pid&&!swap){const s=byId(pid),c=cnt(s.id);
+    $("slot").innerHTML=`<div class="slothead row2"><span>Day ${slot.d}・${slot.t}–${slot.e}</span><button type="button" class="swap" id="swapBtn">換場／取消</button></div><div class="tk on mini ${s.b}"><span class="tag ${s.b}">${s.b}</span><span class="ti">${s.ti}</span><span class="sp">${s.sp}${c?`・${c} 筆`:""}</span></div>`;return}
+  $("slot").innerHTML=`<div class="slothead row2"><span>Day ${slot.d}・${slot.t}–${slot.e}　${pid?"點別張換場，再點一次取消":"點一場來聽"}</span>${pid?`<button type="button" class="swap" id="swapBtn">收起</button>`:""}</div><div class="cards">`+slot.list.map(s=>{const on=pid===s.id,c=cnt(s.id);
     return `<button type="button" class="tk${on?" on "+s.b:""}" data-pick="${s.id}" aria-pressed="${on}"><span class="tag ${s.b}">${s.b}</span><span class="ti">${s.ti}</span><span class="sp">${s.sp}</span><span class="one">${s.one}</span><span class="pk">${on?"✓ 我聽這場"+(c?`・${c} 筆筆記`:"")+"（再點一次取消）":c?`${c} 筆筆記・點這裡改聽這場`:"點這裡選這場"}</span></button>`}).join("")+`</div>`;
 }
 function renderWork(){
@@ -245,7 +251,7 @@ function renderWork(){
   if(!s){$("work").innerHTML=`<div class="pickfirst">先在上面選一場，才能記筆記</div>`;return}
   const g=s.det?`<details class="guide"><summary>講題重點與聽講問題</summary><p>${s.det.ab}</p><h3>聽講時注意</h3><ol>${s.det.q.map(x=>"<li>"+x+"</li>").join("")}</ol></details>`:"";
   const r=sessNotes(s.id).filter(n=>n.k==="rec").pop();
-  $("work").innerHTML=g+`<div class="comp"><p class="for">記在：${s.b?s.b+" 棟｜":""}${s.ti}</p><div class="kinds">${KINDS.map(([k,l])=>`<button type="button" class="chip${ui.kind===k?" on":""}" data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join("")}</div>
+  $("work").innerHTML=g+`<div class="comp"><div class="kinds">${KINDS.map(([k,l])=>`<button type="button" class="chip${ui.kind===k?" on":""}" data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join("")}</div>
   <textarea id="txt" placeholder="記下重點…（存檔會自動加上時間）"></textarea>
   <div class="row"><button class="btn ghost" id="markBtn" type="button">標記時間</button><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div>
   <div class="row"><button class="btn ghost" id="recBtn" type="button">這場開始錄音</button><span class="rec">${r?"錄音起點 "+hms(r.at)+"，之後的筆記會標錄音進度":"按下錄音時一起點，筆記會換算成錄音裡的位置"}</span></div></div>`;
@@ -271,7 +277,8 @@ document.addEventListener("click",e=>{
   const db=e.target.closest("#days button");if(db){day=+db.dataset.d;const L=slotsOf(day);go(L.find(x=>x.id===ui.slot)||L[0]);return}
   const sl=e.target.closest("[data-slot]");if(sl){go(SLOTS[sl.dataset.slot]);return}
   if(e.target.closest("#miscBtn")){misc=true;editId=null;renderAll();return}
-  const pk=e.target.closest("[data-pick]");if(pk){if(ui.picks[slot.id]===pk.dataset.pick){delete ui.picks[slot.id];toast("已取消，這場的筆記還在")}else ui.picks[slot.id]=pk.dataset.pick;saveUI();editId=null;renderAll();return}
+  if(e.target.id==="swapBtn"){swap=!swap;renderSlot();return}
+  const pk=e.target.closest("[data-pick]");if(pk){if(ui.picks[slot.id]===pk.dataset.pick){delete ui.picks[slot.id];toast("已取消，這場的筆記還在")}else{ui.picks[slot.id]=pk.dataset.pick;swap=false}saveUI();editId=null;renderAll();return}
   const ch=e.target.closest(".chip");if(ch){ui.kind=ch.dataset.k;saveUI();for(const c of document.querySelectorAll(".chip")){c.classList.toggle("on",c===ch);c.setAttribute("aria-pressed",c===ch)}$("txt").focus();return}
   if(e.target.id==="saveBtn"){const x=$("txt").value.trim();if(!x&&!editId){toast("先寫點東西，或按「標記時間」");return}add(ui.kind,x);return}
   if(e.target.id==="markBtn"){add("mark",$("txt").value.trim());toast("已標記 "+hms(Date.now()));return}
