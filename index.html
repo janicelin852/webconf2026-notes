@@ -80,6 +80,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .empty{color:var(--mute);font-size:14px;padding:12px 2px}
 .share{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .share h3{margin:0 0 8px;font-size:16px}
+.foot.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foot.three .btn{background:#fff;color:var(--ink);border:1px solid var(--line);width:100%}
 .share label{font-size:13px;color:var(--mute);display:block}
 .share input{width:100%;max-width:280px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px inherit;padding:0 10px}
 .foot{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
@@ -116,12 +117,10 @@ details.guide{margin:8px 0}
 
 <div class="share">
   <h3>聽完交筆記</h3>
-  <label for="who">你的名字</label>
-  <input id="who" autocomplete="name" placeholder="例如：小明">
-  <div class="foot">
-    <button class="btn pri" id="shareBtn" type="button">傳送全部筆記（LINE 等）</button>
+  <div class="foot three">
+    <button class="btn ghost" id="shareBtn" type="button">傳送</button>
     <button class="btn ghost" id="copyBtn" type="button">複製</button>
-    <button class="btn ghost" id="dlBtn" type="button">下載 .md</button>
+    <button class="btn ghost" id="dlBtn" type="button">下載</button>
   </div>
   <p class="hint">筆記只存在這支手機的瀏覽器裡，沒有上傳到任何地方。請不要用無痕模式，也不要清除瀏覽紀錄；聽完記得傳出去。照片請用手機相機拍。議程以官網 webconf.tw 為準。</p>
 </div>
@@ -291,8 +290,6 @@ document.addEventListener("click",e=>{
   }
 });
 
-const who=$("who");who.value=ui.who||"";
-who.oninput=()=>{ui.who=who.value.trim();saveUI()};
 function md(){
   const name=(ui.who||"").trim(),out=[`# WebConf 2026 現場筆記${name?"｜"+name:""}`,""];
   for(const s of [...SESS,MISC]){const arr=sessNotes(s.id);if(!arr.length)continue;
@@ -300,7 +297,7 @@ function md(){
     for(const n of arr){const r=n.k!=="rec"?recStart(n):null;out.push(`- [${hms(n.at)}${r?"｜錄音 "+dur(n.at-r.at):""}｜${KL[n.k]}] ${n.x||""}`.trim())}out.push("")}
   return out.join("\n");
 }
-const blocked=()=>{if(!Object.keys(notes).length){toast("還沒有筆記");return true}if(!(ui.who||"").trim()){toast("先填你的名字");who.focus();return true}return false};
+const blocked=()=>{if(!Object.keys(notes).length){toast("還沒有筆記");return true}return false};
 $("shareBtn").onclick=async()=>{if(blocked())return;const t=md();
   if(navigator.share){try{await navigator.share({title:"WebConf 2026 筆記",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(t);toast("這支手機不支援直接傳送，已複製，請貼到 LINE")}catch(e){toast("請改用「下載 .md」")}};
