@@ -197,7 +197,7 @@ const slotsOf=d=>Object.values(SLOTS).filter(x=>x.d===d).sort((a,b)=>a.t<b.t?-1:
 const MISC={id:"misc",d:0,t:"",ti:"其他筆記",sp:"走廊、攤位、跟人聊到的"};
 const byId=id=>id==="misc"?MISC:SESS.find(s=>s.id===id);
 
-const KINDS=[["key","重點"],["quote","金句"],["share","想分享"],["q","疑問"]];
+const KINDS=[["key","重點"],["quote","金句"],["q","疑問"]];
 const KL={key:"重點",quote:"金句",share:"想分享",q:"疑問",mark:"時間標記"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -305,6 +305,7 @@ $("copyBtn").onclick=async()=>{if(blocked())return;try{await navigator.clipboard
 $("dlBtn").onclick=()=>{if(blocked())return;const b=new Blob([md()],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`WebConf2026-${xs()?"Day"+xs():"全部"}-筆記.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 
 try{localStorage.setItem("wc26-t","1");localStorage.removeItem("wc26-t")}catch(e){okStore=false}
+if(!KINDS.some(k=>k[0]===ui.kind))ui.kind="key";
 autoPick();renderAll();renderScope();
 }</script>
 </body>
