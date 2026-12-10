@@ -66,7 +66,6 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font:700 15px inherit;cursor:pointer;background:var(--line);color:var(--ink)}
 .btn.pri{background:var(--acc);color:#fff;flex:1}
 .btn.ghost{background:transparent;border:1px solid var(--line)}
-.rec{font-size:13px;color:var(--mute)}
 .pickfirst{color:var(--mute);font-size:15px;text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:14px;margin:14px 0}
 .list h3{font-size:14px;color:var(--mute);margin:20px 0 6px}
 .note{border-bottom:1px solid var(--line);padding:10px 2px}
@@ -198,7 +197,7 @@ const MISC={id:"misc",d:0,t:"",ti:"其他筆記",sp:"走廊、攤位、跟人聊
 const byId=id=>id==="misc"?MISC:SESS.find(s=>s.id===id);
 
 const KINDS=[["key","重點"],["quote","金句"],["share","想分享"],["q","疑問"]];
-const KL={key:"重點",quote:"金句",share:"想分享",q:"疑問",mark:"時間標記",rec:"錄音開始"};
+const KL={key:"重點",quote:"金句",share:"想分享",q:"疑問",mark:"時間標記"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS="wc26-notes-v2",LSUI="wc26-ui-v2";
@@ -219,7 +218,6 @@ const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const sessNotes=id=>Object.values(notes).filter(n=>n.s===id).sort((a,b)=>a.at-b.at);
 const cnt=id=>sessNotes(id).filter(n=>n.k!=="rec").length;
 const curSess=()=>misc?MISC:(slot&&ui.picks[slot.id]?byId(ui.picks[slot.id]):null);
-function recStart(n){let r=null;for(const x of sessNotes(n.s)){if(x.k==="rec"&&x.at<=n.at)r=x}return r}
 
 function autoPick(){
   const d=new Date(),ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -249,20 +247,18 @@ function renderWork(){
   const s=curSess();
   if(!s){$("work").innerHTML=`<div class="pickfirst">先在上面選一場，才能記筆記</div>`;return}
   const g=s.det?`<details class="guide"><summary>講題重點與聽講問題</summary><p>${s.det.ab}</p><h3>聽講時注意</h3><ol>${s.det.q.map(x=>"<li>"+x+"</li>").join("")}</ol></details>`:"";
-  const r=sessNotes(s.id).filter(n=>n.k==="rec").pop();
   $("work").innerHTML=g+`<div class="comp"><div class="kinds">${KINDS.map(([k,l])=>`<button type="button" class="chip${ui.kind===k?" on":""}" data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join("")}</div>
   <textarea id="txt" placeholder="記下重點…（存檔會自動加上時間）"></textarea>
-  <div class="row"><button class="btn ghost" id="markBtn" type="button">標記時間</button><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div>
-  <div class="row"><button class="btn ghost" id="recBtn" type="button">這場開始錄音</button><span class="rec">${r?"錄音起點 "+hms(r.at)+"，之後的筆記會標錄音進度":"按下錄音時一起點，筆記會換算成錄音裡的位置"}</span></div></div>`;
+  <div class="row"><button class="btn ghost" id="markBtn" type="button">標記時間</button><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div></div>`;
   if(editId&&notes[editId])$("txt").value=notes[editId].x||"";
 }
 function renderList(){
   const s=curSess(),total=Object.values(notes).filter(n=>n.k!=="rec").length;
   const sy=$("sync");sy.textContent=okStore?`筆記存在本機・共 ${total} 筆`:"⚠ 無法存檔：請關閉無痕模式";sy.className="sync"+(okStore?"":" bad");
   if(!s){$("list").innerHTML="";return}
-  const arr=sessNotes(s.id).slice().reverse();
-  $("list").innerHTML=`<h3>這場的筆記（${cnt(s.id)}）</h3>`+(arr.length?arr.map(n=>{const r=n.k!=="rec"?recStart(n):null;
-    return `<div class="note" data-id="${n.id}"><div class="nm"><span class="k k-${n.k}">${KL[n.k]||n.k}</span><span>${hms(n.at)}</span>${r?`<span>錄音 ${dur(n.at-r.at)}</span>`:""}<span class="acts">${n.k!=="rec"?`<button type="button" data-a="edit">編輯</button>`:""}<button type="button" data-a="del" class="${delArm===n.id?"warn":""}">${delArm===n.id?"確定刪除":"刪除"}</button></span></div>${n.x?`<p class="nt">${esc(n.x)}</p>`:""}</div>`}).join(""):`<div class="empty">還沒有筆記。打字後按「儲存」，或只按「標記時間」先記下時間點。</div>`);
+  const arr=sessNotes(s.id).filter(n=>n.k!=="rec").reverse();
+  $("list").innerHTML=`<h3>這場的筆記（${cnt(s.id)}）</h3>`+(arr.length?arr.map(n=>{
+    return `<div class="note" data-id="${n.id}"><div class="nm"><span class="k k-${n.k}">${KL[n.k]||n.k}</span><span>${hms(n.at)}</span><span class="acts">${`<button type="button" data-a="edit">編輯</button>`}<button type="button" data-a="del" class="${delArm===n.id?"warn":""}">${delArm===n.id?"確定刪除":"刪除"}</button></span></div>${n.x?`<p class="nt">${esc(n.x)}</p>`:""}</div>`}).join(""):`<div class="empty">還沒有筆記。打字後按「儲存」，或只按「標記時間」先記下時間點。</div>`);
 }
 function renderAll(){renderDays();renderStrip();renderSlot();renderWork();renderList()}
 
@@ -281,7 +277,6 @@ document.addEventListener("click",e=>{
   const ch=e.target.closest(".chip");if(ch){ui.kind=ch.dataset.k;saveUI();for(const c of document.querySelectorAll(".chip")){c.classList.toggle("on",c===ch);c.setAttribute("aria-pressed",c===ch)}$("txt").focus();return}
   if(e.target.id==="saveBtn"){const x=$("txt").value.trim();if(!x&&!editId){toast("先寫點東西，或按「標記時間」");return}add(ui.kind,x);return}
   if(e.target.id==="markBtn"){add("mark",$("txt").value.trim());toast("已標記 "+hms(Date.now()));return}
-  if(e.target.id==="recBtn"){const s=curSess();put({id:nid(),s:s.id,k:"rec",x:"",at:Date.now()});renderWork();toast("已記下錄音起點");return}
   const a=e.target.closest("[data-a]");
   if(a){const id=a.closest(".note").dataset.id,n=notes[id];
     if(a.dataset.a==="edit"){editId=id;if(KINDS.some(k=>k[0]===n.k))ui.kind=n.k;renderWork();$("txt").focus();return}
@@ -292,9 +287,9 @@ document.addEventListener("click",e=>{
 
 function md(){
   const name=(ui.who||"").trim(),out=[`# WebConf 2026 現場筆記${name?"｜"+name:""}`,""];
-  for(const s of [...SESS,MISC]){const arr=sessNotes(s.id);if(!arr.length)continue;
+  for(const s of [...SESS,MISC]){const arr=sessNotes(s.id).filter(n=>n.k!=="rec");if(!arr.length)continue;
     out.push(s.d?`## Day ${s.d} ${s.t}｜${s.b} 棟｜${s.ti}`:`## ${s.ti}`,`> ${s.sp}`,"");
-    for(const n of arr){const r=n.k!=="rec"?recStart(n):null;out.push(`- [${hms(n.at)}${r?"｜錄音 "+dur(n.at-r.at):""}｜${KL[n.k]}] ${n.x||""}`.trim())}out.push("")}
+    for(const n of arr){out.push(`- [${hms(n.at)}｜${KL[n.k]}] ${n.x||""}`.trim())}out.push("")}
   return out.join("\n");
 }
 const blocked=()=>{if(!Object.keys(notes).length){toast("還沒有筆記");return true}return false};
