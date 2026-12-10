@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebConf 2026 現場筆記</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, thumb-first field notebook used in a dark hall between slides
+   IDEA: a pocket programme whose route strip is also the tab bar; the talk you pick fills with its venue colour, the rest stay white
+   PICTURE: route strip of the day's 8 slots, coloured once a talk is picked
+   COLOUR and TYPE: white cards on paper; venue colours A2 teal, F tomato, M indigo; Noto Sans TC
+   LAYOUT: one column: day switch, strip, three talk cards, composer, notes, hand-in */
+:root{color-scheme:light;--bg:light-dark(#f4f2ed,#111215);--card:light-dark(#fff,#1b1d21);--ink:light-dark(#16181d,#eceae5);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#dedad1,#2c2f35);--a2:#0f8f86;--f:#e0532f;--m:#4b4fc4;--acc:#e0532f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 80px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:900}
+.sync{font-size:13px;color:var(--mute)}.sync.bad{color:var(--f)}
+.days{display:flex;gap:6px;margin:12px 0 0}
+.days button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;font:700 15px inherit;cursor:pointer}
+.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.route{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.slot{border:1px solid var(--line);border-radius:8px;padding:8px 2px 6px;font:700 12px/1.2 inherit;cursor:pointer;position:relative;min-height:52px;background:var(--card);color:var(--mute)}
+.slot.A2,.slot.F,.slot.M{color:#fff;border-color:transparent}
+.slot b{display:block;font-size:15px;font-weight:900}
+.slot.on{outline:3px solid var(--ink);outline-offset:2px}
+.slot .n{position:absolute;top:3px;right:4px;font-size:10px;background:rgba(0,0,0,.35);color:#fff;border-radius:6px;padding:0 4px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.A2{background:var(--a2)}.F{background:var(--f)}.M{background:var(--m)}
+.legend{font-size:12px;color:var(--mute)}
+.misc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px inherit;cursor:pointer;margin-top:6px}
+.misc.on{border-color:var(--ink);font-weight:700}
+.slothead{margin:16px 0 6px;font-weight:900;font-size:15px;color:var(--mute)}
+.cards{display:grid;gap:8px}
+.tk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;width:100%}
+.tk .tag{grid-row:1/3;align-self:start}
+.tk .ti{font-weight:700;line-height:1.4}
+.tk .sp{color:var(--mute);font-size:13px}
+.tk .one{grid-column:2;font-size:14px;color:var(--mute);margin-top:2px}
+.tk .pk{grid-column:2;font-size:13px;font-weight:700;margin-top:4px;color:var(--mute)}
+.tk.on{color:#fff;border-color:transparent}
+.tk.on.A2{background:var(--a2)}.tk.on.F{background:var(--f)}.tk.on.M{background:var(--m)}
+.tk.on .sp,.tk.on .one,.tk.on .pk{color:rgba(255,255,255,.88)}
+.tk.on .tag{background:rgba(255,255,255,.22)}
+.tag{font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px;white-space:nowrap}
+details.guide{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0}
+details.guide summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14px}
+.guide h3{font-size:13px;color:var(--mute);margin:10px 0 2px}
+.guide p,.guide ol{margin:0 0 8px;font-size:15px}
+.guide ol{padding-left:1.2em}
+.comp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
+.comp .for{font-size:13px;color:var(--mute);margin:0 0 8px}
+.kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:500 14px inherit;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 inherit;padding:10px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font:700 15px inherit;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn.pri{background:var(--acc);color:#fff;flex:1}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.rec{font-size:13px;color:var(--mute)}
+.pickfirst{color:var(--mute);font-size:15px;text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:14px;margin:14px 0}
+.list h3{font-size:14px;color:var(--mute);margin:20px 0 6px}
+.note{border-bottom:1px solid var(--line);padding:10px 2px}
+.nm{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
+.k{font-weight:700;border-radius:5px;padding:0 6px;color:#fff;background:#6b6f78}
+.k-quote{background:#b07a12}.k-share{background:var(--f)}.k-q{background:var(--m)}.k-key{background:var(--a2)}.k-rec{background:#c0392b}
+.nt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.acts{margin-left:auto;display:flex;gap:4px}
+.acts button{border:0;background:transparent;color:var(--mute);font:13px inherit;padding:6px 8px;min-height:32px;cursor:pointer;border-radius:6px}
+.acts button.warn{color:#fff;background:var(--f)}
+.empty{color:var(--mute);font-size:14px;padding:12px 2px}
+.share{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.share h3{margin:0 0 8px;font-size:16px}
+.share label{font-size:13px;color:var(--mute);display:block}
+.share input{width:100%;max-width:280px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px inherit;padding:0 10px}
+.foot{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.slot{font-size:10px}.slot b{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>WebConf 2026 現場筆記</h1><span class="sync" id="sync"></span></div>
+<div class="days" id="days"><button type="button" data-d="1">Day 1・12/11（五）</button><button type="button" data-d="2">Day 2・12/12（六）</button></div>
+<div class="route" id="route" aria-label="時段"></div>
+<div class="legend">點時段 → 選一場要聽的 → 記筆記。選好的場次會換成場館顏色（M 靛藍・F 橘紅・A2 青綠），沒選的維持白底</div>
+<button type="button" class="misc" id="miscBtn">其他筆記（走廊、攤位）</button>
+
+<div id="slot"></div>
+<div id="work"></div>
+<div class="list" id="list"></div>
+
+<div class="share">
+  <h3>聽完交筆記</h3>
+  <label for="who">你的名字</label>
+  <input id="who" autocomplete="name" placeholder="例如：小明">
+  <div class="foot">
+    <button class="btn pri" id="shareBtn" type="button">傳送全部筆記（LINE 等）</button>
+    <button class="btn ghost" id="copyBtn" type="button">複製</button>
+    <button class="btn ghost" id="dlBtn" type="button">下載 .md</button>
+  </div>
+  <p class="hint">筆記只存在這支手機的瀏覽器裡，沒有上傳到任何地方。請不要用無痕模式，也不要清除瀏覽紀錄；聽完記得傳出去。照片請用手機相機拍。議程以官網 webconf.tw 為準。</p>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>{
+// [day, start, end, building, title, speaker, one-liner, detailKey]
+const RAW=[
+[1,"09:10","09:55","M","AI x 傳產，AI 如何重塑組織","Gipi 游舒帆｜方圓國際 策略長","從餐飲業案例談全員都是 builder 的體驗，以及人才轉型如何走到組織轉型。"],
+[1,"09:10","09:55","F","［聯播］AI x 傳產，AI 如何重塑組織","Gipi 游舒帆｜方圓國際 策略長","M 棟同一場的轉播。"],
+[1,"09:10","09:55","A2","站在巨人的肩上，看見未見之地：把工程知識變成可模擬的未來","趙敏含｜MetAI 宇見智能 產品總監","新創在 NVIDIA 等巨人旁邊做工廠數位孿生，怎麼守住產品主體性。","chao"],
+[1,"10:05","10:50","M","所有靠人類自律來實現的 tokens 節費都是徒勞無功的","尹相志｜數據決策 技術長","解析 agent 平台本機紀錄診斷 token 費用，用 harness 而不是自律來節費。"],
+[1,"10:05","10:50","F","Web a11y: For Humans, and Now AI","蔡承軒｜Google Software Engineer","為人做的無障礙結構，正好也是 AI 讀懂網頁的結構。","tsai"],
+[1,"10:05","10:50","A2","當百年蘇格蘭裙遇上 AI：產品思維如何成為傳統與創新的橋樑","Benjamin Chen｜Houston Kiltmakers 數位轉型經理","在英國百年裙工坊導入 AI Agent 與數位訂單，難的是改變做事習慣而不是技術。"],
+[1,"11:00","11:45","M","從 AI Coding 到 Agentic Coding 的阻礙與成果","Justin 蕭晊莛｜Titansoft Technical Manager","推 Agent-First SDLC，撞到的牆都不在程式碼。","justin"],
+[1,"11:00","11:45","F","AI 時代下工程師的生存之道","奶綠茶｜Dentscape 前端工程師","AI 會寫 code 之後，會判斷、拆解問題、把關品質的工程師反而更重要。"],
+[1,"11:00","11:45","A2","唱片公司的一名 AI 員工：AI 時代音樂廠牌與創意人的新角色","陳律融｜律森文化 創辦人","把唱片公司十年的工作方法與判斷複製進 AI，談廠牌與創作者的新角色。"],
+[1,"11:55","12:40","M","演算人生的編織：從一張網，到活起來的神經","吳哲宇｜墨雨互動設計／MonoLab 創辦人","把作品、資料與每天的決策串成 AI 讀得懂的個人知識網。"],
+[1,"11:55","12:40","F","秒站，就是你的即站力！","張耿瑭｜言回有限公司 負責人","從接案做 WordPress 客製站，到做成產品化的 AI 架站服務。","chang"],
+[1,"11:55","12:40","A2","第二次創業：兩個人的 AI Native Company","Steven Shen｜JidouAI CEO","不追估值、不靠募資，兩個人加 AI 以最低成本做出營收。"],
+[1,"13:30","14:15","M","頁問背後的秘密：自製 harness 的心得分享","Will 保哥｜多奇數位創意 技術總監","自製能在瀏覽器裡理解網頁脈絡的 coding agent，分享心得與實作細節。"],
+[1,"13:30","14:15","F","Hacking the Ghost in the Agent","陳仲寬｜奧義智慧 資安研究處長","從 Agentic System 原理看攻擊面，分析近期攻擊案例與防禦。"],
+[1,"13:30","14:15","A2","先後，決定一切 Sequence Is the Whole Game","David Chen 陳文剛｜路思創研 總監","AI 讓我們把順序做反了：判斷要放在生成之前。","david"],
+[1,"14:25","15:10","M","我不會寫 Code，但我有一整個 AI 開發團隊","Leo Liao 廖鴻林｜LINE Taiwan Software Engineer","不會寫程式的人，怎麼說清需求、讓 AI 團隊把想法做成產品。"],
+[1,"14:25","15:10","F","Code 不用你寫了，然後呢？Agent 很新，問題很老","陳正瑋（艦長）｜Athemaster 炬識科技 技術顧問","用 DevOps 當年追風的經驗，看企業導入 AI Agent 會不會重演同一條路。"],
+[1,"14:25","15:10","A2","AI 時代的拓荒筆記：當事實不再稀缺，我們如何建立共識？","姜虹伊 Duki｜inline Sr. Product Designer","產出變快了，共識沒有變快；設計角色的價值在哪。","chiang"],
+[1,"15:20","16:05","M","兩年長出近 500 個 AI 專案，我們如何守住身分、品質與資安","Bo Yi Wu｜聯發科技 工程師","公司內部 AI 專案兩年從 183 個長到 681 個，怎麼管身分、品質與資安。"],
+[1,"15:20","16:05","F","當 Agent 成為另一個 User：AI 時代的產品架構重構","Ian 陳葵懋｜一等一科技 研發部主任工程師","產品要同時服務人和 Agent，UI 不再是唯一入口。","ian"],
+[1,"15:20","16:05","A2","［對談・上半］產品變革者：AI 時代下的產品新秩序","Jocelin Ho、Mike Sun、Selena 陳亭勻、Alvin 主攻","四位產品主管談高層期待、AI 時代選才與品質防線、以問題定義為核心的職涯。"],
+[1,"16:15","17:00","M","與 Agent 打造 Day1 就有用戶的產品","Max Chen｜對稱資訊 CEO","以育兒趣為例，和 AI Agent 協作做出上線第一天就有人用的產品。"],
+[1,"16:15","17:00","F","我們都變快了，然後呢？Agent 導入後，組織怎麼接得住","Kid Shih 施宇駿｜昇新科技 總經理","職能邊界模糊後誰來把關；速度不等於品質。","kid"],
+[1,"16:15","17:00","A2","［對談・下半］產品變革者：AI 時代下的產品新秩序","Jocelin Ho、Mike Sun、Selena 陳亭勻、Alvin 主攻","接續上一節的產品主管對談。"],
+[2,"09:00","09:45","M","先懷疑，再共舞：駕馭 AI 時代的探索性測試","柯仁傑｜Odd-e Agile Coach","AI 一天生幾百個測試、覆蓋率很漂亮仍會炸；探索性測試怎麼補上盲點。"],
+[2,"09:00","09:45","F","金融業 AI Agent 實戰：打造安全可控管的 AI Agent","Rich 李琦｜國泰金控 DDT Sr. Architect","從單一 Agent 走到多 Agent，用流量控管、身分驗證與 Guardrail 讓金融業可落地。"],
+[2,"09:00","09:45","A2","Product Building in the Age of AI","Bastiane Huang｜AI Product Leader、作者","一個人加 AI 就能做出產品，為什麼成功沒有變得一樣容易？"],
+[2,"10:00","10:45","M","當 AI 開始觀測系統，誰來觀測 AI？","Mike Hsu｜Opennet DevOps","讓 AI 協助可觀測性分析之後，如何反過來理解與監控 AI 本身。"],
+[2,"10:00","10:45","F","一個 AI 不夠，那就再來幾個：Subagent 的分工與協作","古古｜古古的後端筆記 Software Engineer","把任務拆給多個 Subagent 分工再整合，效率和解題方式差在哪。"],
+[2,"10:00","10:45","A2","海歸：我在外面看到的世界與為何歸來","Gordon Chang 張智翔｜Appier 產品副總","北美十多年科技業經歷，談產品思維、團隊管理與 AI 浪潮下的選擇。"],
+[2,"10:55","11:40","M","agent first 的 web 開發心得","TonyQ｜拾果踏冰 創辦人","一整年純用 AI agent 做網站開發與系統維護的心得。"],
+[2,"10:55","11:40","F","從畫資料到畫過程：Agentic AI 如何改寫前端","Summer Tang｜TSMC Principal Engineer","讓 AI Agent 看得見、管得著、信得過的前端實戰。"],
+[2,"10:55","11:40","A2","從會 Build 的個人，到會 Build 的組織","Sally Hsieh 謝佩珊｜MIXXIN 營運長、CCOO 共同創辦人","人人都能開發之後，主管先下場 Build 長出判斷力，再帶動整個組織。"],
+[2,"11:50","12:35","M","AI 時代的檢索工程：從搜尋、重排到決策","ihower 張文鈿｜愛好資訊科技 負責人","BM25、RAG、向量搜尋、重排：讓 AI 找到並用對資訊。"],
+[2,"11:50","12:35","F","如何成為媽祖婆駕前一年一度的六角戰士","吳政賢｜白沙屯 GPS 團隊 資深工程師","白沙屯媽祖 GPS 從網頁做到 144 萬安裝，義工團隊的架構、成本與一人顧六面。"],
+[2,"11:50","12:35","A2","當醫師也能成為工程師？所謂的 Vertical AI！","陳欽章｜dentall 台灣牙e通 創辦人暨執行長","牙醫把臨床痛點直接做成工具：用產業專業解決特定場景。"],
+[2,"13:30","14:15","M","資料？指令？Agent 傻傻分不清楚","Fngi 徐方繹｜AIDEFEND Labs AI Security Researcher","現場 Lab 示範：Agent 分不清資料與指令時會出什麼事、怎麼防。"],
+[2,"13:30","14:15","F","［聯播］資料？指令？Agent 傻傻分不清楚","Fngi 徐方繹｜AIDEFEND Labs","M 棟同一場的轉播。"],
+[2,"13:30","14:15","A2","當 AI 成為資料使用者：產品團隊如何學得比別人快","廖力寬｜資料治理學院 創辦人","從個人、團隊到企業，用降低摩擦的學習系統讓資料真正改變決策。"],
+[2,"14:25","15:10","M","讓 AI Agent 上線之前：企業 AI 代理平台的設計與取捨","黃冠中｜TSMC 副理","Agent 進企業後：能碰哪些資料、哪些操作要人核准、出錯能不能停下來查。"],
+[2,"14:25","15:10","F","不懂醫療，也能開發醫療 App？","鄭重男｜國軍高雄總醫院 技術頭","Web 開發者用 SMART on FHIR，讓自己的 App 跑進醫院系統。"],
+[2,"14:25","15:10","A2","以人為本的 AI 轉型","Jalex Chang｜Nitra Staff Software Engineer","人人都能寫 skill 和 workflow 之後，產品開發的痛點真的解決了嗎？"],
+[2,"15:20","16:05","M","透過 WebMCP 打造 Agent-Ready 的現代網站","Kuro Hsu｜Vue.js Taiwan","不靠截圖或解析 DOM，用 WebMCP 讓網站直接把能力提供給 AI Agent。"],
+[2,"15:20","16:05","F","一人團隊的萬人軍隊","Hana 花水木｜獎金獵人 共同創辦人","從 vibe coding 到用 AI Agent 營運產品、自動化人生的一年。"],
+[2,"15:20","16:05","A2","遊戲產業對於 AI 的應用實務與趨勢","Sam Liang 飛鳥涼不涼｜星宿科技 總經理","最愛用 AI、也最多玩家反對 AI 的遊戲業，現在怎麼用、往哪走。"],
+[2,"16:15","17:00","M","從敏捷開發的角度談 AI Agent 的治理","李智樺｜集英信誠 顧問","以小步、可驗證的工作為單位，決定哪些交給 AI、何時要人介入。"],
+[2,"16:15","17:00","F","AI 都會寫程式了，前端還剩下什麼？從串接 Agent 看前端的新戰場","PJCHENder 陳柏融｜TSMC 軟體工程師","以 Vercel AI SDK 為例，看 agent 替使用者操作時前端的新挑戰。"],
+[2,"16:15","17:00","A2","AI 一直變，產品怎麼做？從企業需求到產品打磨的創業實戰","James Chou｜RaccoonAI CEO","模型每週都在變，AI 產品團隊該在哪裡跑快、哪裡慢下來。"]
+];
+const DET={
+chao:{ab:"把工程資料與現場知識轉成可生成、可模擬、可決策的工廠數位孿生；在高難度 PoC 與 FDE（派工程師進客戶現場共創）模式下和 AI 巨頭合作。",q:["FDE 模式下，客製和產品化怎麼劃線？","工程知識本體化實際怎麼做、誰驗證？","在巨人旁邊，什麼時候說不？"]},
+tsai:{ab:"講者是 Angular Aria（Angular 官方無障礙元件庫）作者；談怎麼有規範地讓網站同時對人和 AI 無障礙。",q:["設計稿要交付哪些 a11y 資訊？focus 順序、角色、標籤、狀態","對 AI 友善和對螢幕閱讀器友善有哪裡不同？"]},
+justin:{ab:"卡關在四件事：需求怎麼定義、品質怎麼驗證、平台怎麼被信任、人的角色怎麼重新理解；以及 agent 上線前團隊要先補齊的基礎。",q:["需求定義改了什麼？規格、設計稿有沒有改格式？","加快交付怎麼量？","遺留程式碼要整理到什麼程度，agent 才接得住？"]},
+chang:{ab:"從客製站轉成產品化 AI 架站「秒站」的心路歷程：產品設計思維、市場分析、客戶行為與期待。",q:["從客製轉產品，砍了哪些需求？","AI 生成網站的技術債怎麼定義？"]},
+david:{ab:"三組順序：先問題後解法、先判斷後參照、先摩擦後熟練；以及他怎麼把「先問這會怎麼失敗」寫進自己的 AI 設定。",q:["他的 AI 設定長什麼樣？我們可以怎麼借用","變準和變快，他怎麼分？","讓自己不被說服的那一個問題是什麼？"]},
+chiang:{ab:"AI 能無限生成看似完整的事實與選項，共識仍是最大瓶頸；從踩坑經驗談「刻意的不完美」，借 Agent 分工架構重新定義設計角色。",q:["刻意的不完美具體怎麼做？","AI 產出太完整反而讓人不敢改的案例","Agent 架構對應了哪些設計角色？"]},
+ian:{ab:"Embedded／External／Hybrid Agent 三種模式；Capability First、Agent-facing Interface、MCP、Identity、Permission、Approval、Audit。",q:["UI 不是唯一入口時，UX 要負責什麼？","Capability First 怎麼盤點、誰定義？","產品真正該保留的核心能力是什麼？"]},
+kid:{ab:"從流程調整談到職能邊界模糊後的把關：跨界讓更多人參與，但專業判斷仍要有人承接。",q:["PM／設計／工程邊界模糊後，誰簽核？","怎麼量產出價值，而不是產出量？"]}
+};
+const ORDER={M:0,F:1,A2:2};
+const SESS=RAW.map(r=>({id:`d${r[0]}-${r[1].replace(":","")}-${r[3]}`,d:r[0],t:r[1],e:r[2],b:r[3],ti:r[4],sp:r[5],one:r[6],det:DET[r[7]]}));
+const SLOTS={};for(const s of SESS){const k=`d${s.d}-${s.t.replace(":","")}`;(SLOTS[k]=SLOTS[k]||{id:k,d:s.d,t:s.t,e:s.e,list:[]}).list.push(s)}
+for(const k in SLOTS)SLOTS[k].list.sort((a,b)=>ORDER[a.b]-ORDER[b.b]);
+const slotsOf=d=>Object.values(SLOTS).filter(x=>x.d===d).sort((a,b)=>a.t<b.t?-1:1);
+const MISC={id:"misc",d:0,t:"",ti:"其他筆記",sp:"走廊、攤位、跟人聊到的"};
+const byId=id=>id==="misc"?MISC:SESS.find(s=>s.id===id);
+
+const KINDS=[["key","重點"],["quote","金句"],["share","想分享"],["q","疑問"]];
+const KL={key:"重點",quote:"金句",share:"想分享",q:"疑問",mark:"時間標記",rec:"錄音開始"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS="wc26-notes-v2",LSUI="wc26-ui-v2";
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let notes=ls.get(LS,{});
+let ui=ls.get(LSUI,{});
+// first open: Day 1 pre-picked route (can be changed or cancelled)
+ui.picks=ui.picks||{"d1-0910":"d1-0910-A2","d1-1005":"d1-1005-F","d1-1100":"d1-1100-M","d1-1155":"d1-1155-F","d1-1330":"d1-1330-A2","d1-1425":"d1-1425-A2","d1-1520":"d1-1520-F","d1-1615":"d1-1615-F"};ui.kind=ui.kind||"key";
+let day=1,slot=null,misc=false,editId=null,delArm=null,okStore=true;
+
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)};
+const hms=ms=>new Date(ms).toLocaleTimeString("zh-TW",{hour12:false});
+const pad=n=>String(n).padStart(2,"0");
+const dur=ms=>{const s=Math.max(0,Math.round(ms/1000));return (s>=3600?Math.floor(s/3600)+":":"")+pad(Math.floor(s%3600/60))+":"+pad(s%60)};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(notes));okStore=true}catch(e){okStore=false}};
+const saveUI=()=>ls.set(LSUI,ui);
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sessNotes=id=>Object.values(notes).filter(n=>n.s===id).sort((a,b)=>a.at-b.at);
+const cnt=id=>sessNotes(id).filter(n=>n.k!=="rec").length;
+const curSess=()=>misc?MISC:(slot&&ui.picks[slot.id]?byId(ui.picks[slot.id]):null);
+function recStart(n){let r=null;for(const x of sessNotes(n.s)){if(x.k==="rec"&&x.at<=n.at)r=x}return r}
+
+function autoPick(){
+  const d=new Date(),ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  const dd=ds==="2026-12-11"?1:ds==="2026-12-12"?2:0;
+  if(!dd){day=ui.day||1;slot=SLOTS[ui.slot]&&SLOTS[ui.slot].d===day?SLOTS[ui.slot]:slotsOf(day)[0];return}
+  day=dd;const m=d.getHours()*60+d.getMinutes(),mm=s=>{const[a,b]=s.split(":");return +a*60+ +b};
+  const L=slotsOf(day);slot=L.find(x=>m<mm(x.e))||L[L.length-1];
+}
+function go(s){slot=s;misc=false;ui.day=day;ui.slot=s.id;saveUI();editId=null;renderAll()}
+
+function renderDays(){for(const b of $("days").children){b.classList.toggle("on",+b.dataset.d===day);b.setAttribute("aria-pressed",+b.dataset.d===day)}}
+function renderStrip(){
+  $("route").innerHTML=slotsOf(day).map(s=>{const p=ui.picks[s.id]?byId(ui.picks[s.id]):null,c=p?cnt(p.id):0,on=!misc&&slot&&slot.id===s.id;
+    return `<button type="button" class="slot${p?" "+p.b:""}${on?" on":""}" data-slot="${s.id}" aria-pressed="${on}">${c?`<span class="n">${c}</span>`:""}<b>${p?p.b:"選"}</b>${s.t}</button>`}).join("");
+  const mc=cnt("misc");$("miscBtn").textContent="其他筆記（走廊、攤位）"+(mc?"（"+mc+"）":"");$("miscBtn").classList.toggle("on",misc);
+}
+function renderSlot(){
+  if(misc){$("slot").innerHTML=`<div class="slothead">${MISC.ti}</div><div class="legend">${MISC.sp}</div>`;return}
+  const pid=ui.picks[slot.id];
+  $("slot").innerHTML=`<div class="slothead">Day ${slot.d}・${slot.t}–${slot.e}　${pid?"有底色的是你選的；點別張換場，再點一次取消":"這個時段有 3 場，點一場來聽"}</div><div class="cards">`+slot.list.map(s=>{const on=pid===s.id,c=cnt(s.id);
+    return `<button type="button" class="tk${on?" on "+s.b:""}" data-pick="${s.id}" aria-pressed="${on}"><span class="tag ${s.b}">${s.b}</span><span class="ti">${s.ti}</span><span class="sp">${s.sp}</span><span class="one">${s.one}</span><span class="pk">${on?"✓ 我聽這場"+(c?`・${c} 筆筆記`:"")+"（再點一次取消）":c?`${c} 筆筆記・點這裡改聽這場`:"點這裡選這場"}</span></button>`}).join("")+`</div>`;
+}
+function renderWork(){
+  const s=curSess();
+  if(!s){$("work").innerHTML=`<div class="pickfirst">先在上面選一場，才能記筆記</div>`;return}
+  const g=s.det?`<details class="guide"><summary>講題重點與聽講問題</summary><p>${s.det.ab}</p><h3>聽講時注意</h3><ol>${s.det.q.map(x=>"<li>"+x+"</li>").join("")}</ol></details>`:"";
+  const r=sessNotes(s.id).filter(n=>n.k==="rec").pop();
+  $("work").innerHTML=g+`<div class="comp"><p class="for">記在：${s.b?s.b+" 棟｜":""}${s.ti}</p><div class="kinds">${KINDS.map(([k,l])=>`<button type="button" class="chip${ui.kind===k?" on":""}" data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join("")}</div>
+  <textarea id="txt" placeholder="記下重點…（存檔會自動加上時間）"></textarea>
+  <div class="row"><button class="btn ghost" id="markBtn" type="button">標記時間</button><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div>
+  <div class="row"><button class="btn ghost" id="recBtn" type="button">這場開始錄音</button><span class="rec">${r?"錄音起點 "+hms(r.at)+"，之後的筆記會標錄音進度":"按下錄音時一起點，筆記會換算成錄音裡的位置"}</span></div></div>`;
+  if(editId&&notes[editId])$("txt").value=notes[editId].x||"";
+}
+function renderList(){
+  const s=curSess(),total=Object.values(notes).filter(n=>n.k!=="rec").length;
+  const sy=$("sync");sy.textContent=okStore?`存在這支手機（共 ${total} 筆）`:"⚠ 無法存檔：請關閉無痕模式";sy.className="sync"+(okStore?"":" bad");
+  if(!s){$("list").innerHTML="";return}
+  const arr=sessNotes(s.id).slice().reverse();
+  $("list").innerHTML=`<h3>這場的筆記（${cnt(s.id)}）</h3>`+(arr.length?arr.map(n=>{const r=n.k!=="rec"?recStart(n):null;
+    return `<div class="note" data-id="${n.id}"><div class="nm"><span class="k k-${n.k}">${KL[n.k]||n.k}</span><span>${hms(n.at)}</span>${r?`<span>錄音 ${dur(n.at-r.at)}</span>`:""}<span class="acts">${n.k!=="rec"?`<button type="button" data-a="edit">編輯</button>`:""}<button type="button" data-a="del" class="${delArm===n.id?"warn":""}">${delArm===n.id?"確定刪除":"刪除"}</button></span></div>${n.x?`<p class="nt">${esc(n.x)}</p>`:""}</div>`}).join(""):`<div class="empty">還沒有筆記。打字後按「儲存」，或只按「標記時間」先記下時間點。</div>`);
+}
+function renderAll(){renderDays();renderStrip();renderSlot();renderWork();renderList()}
+
+function put(n){notes[n.id]=n;save();renderStrip();renderSlot();renderList()}
+function add(k,x){const s=curSess();if(!s)return;
+  if(editId&&notes[editId]){const n={...notes[editId],x,k:k||notes[editId].k};editId=null;put(n);renderWork()}
+  else{put({id:nid(),s:s.id,k,x,at:Date.now()});$("txt").value=""}
+}
+
+document.addEventListener("click",e=>{
+  const db=e.target.closest("#days button");if(db){day=+db.dataset.d;const L=slotsOf(day);go(L.find(x=>x.id===ui.slot)||L[0]);return}
+  const sl=e.target.closest("[data-slot]");if(sl){go(SLOTS[sl.dataset.slot]);return}
+  if(e.target.closest("#miscBtn")){misc=true;editId=null;renderAll();return}
+  const pk=e.target.closest("[data-pick]");if(pk){if(ui.picks[slot.id]===pk.dataset.pick){delete ui.picks[slot.id];toast("已取消，這場的筆記還在")}else ui.picks[slot.id]=pk.dataset.pick;saveUI();editId=null;renderAll();return}
+  const ch=e.target.closest(".chip");if(ch){ui.kind=ch.dataset.k;saveUI();for(const c of document.querySelectorAll(".chip")){c.classList.toggle("on",c===ch);c.setAttribute("aria-pressed",c===ch)}$("txt").focus();return}
+  if(e.target.id==="saveBtn"){const x=$("txt").value.trim();if(!x&&!editId){toast("先寫點東西，或按「標記時間」");return}add(ui.kind,x);return}
+  if(e.target.id==="markBtn"){add("mark",$("txt").value.trim());toast("已標記 "+hms(Date.now()));return}
+  if(e.target.id==="recBtn"){const s=curSess();put({id:nid(),s:s.id,k:"rec",x:"",at:Date.now()});renderWork();toast("已記下錄音起點");return}
+  const a=e.target.closest("[data-a]");
+  if(a){const id=a.closest(".note").dataset.id,n=notes[id];
+    if(a.dataset.a==="edit"){editId=id;if(KINDS.some(k=>k[0]===n.k))ui.kind=n.k;renderWork();$("txt").focus();return}
+    if(a.dataset.a==="del"){if(delArm!==id){delArm=id;renderList();setTimeout(()=>{if(delArm===id){delArm=null;renderList()}},4000);return}
+      delArm=null;delete notes[id];save();renderStrip();renderSlot();renderList();return}
+  }
+});
+
+const who=$("who");who.value=ui.who||"";
+who.oninput=()=>{ui.who=who.value.trim();saveUI()};
+function md(){
+  const name=(ui.who||"").trim(),out=[`# WebConf 2026 現場筆記${name?"｜"+name:""}`,""];
+  for(const s of [...SESS,MISC]){const arr=sessNotes(s.id);if(!arr.length)continue;
+    out.push(s.d?`## Day ${s.d} ${s.t}｜${s.b} 棟｜${s.ti}`:`## ${s.ti}`,`> ${s.sp}`,"");
+    for(const n of arr){const r=n.k!=="rec"?recStart(n):null;out.push(`- [${hms(n.at)}${r?"｜錄音 "+dur(n.at-r.at):""}｜${KL[n.k]}] ${n.x||""}`.trim())}out.push("")}
+  return out.join("\n");
+}
+const blocked=()=>{if(!Object.keys(notes).length){toast("還沒有筆記");return true}if(!(ui.who||"").trim()){toast("先填你的名字");who.focus();return true}return false};
+$("shareBtn").onclick=async()=>{if(blocked())return;const t=md();
+  if(navigator.share){try{await navigator.share({title:"WebConf 2026 筆記",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(t);toast("這支手機不支援直接傳送，已複製，請貼到 LINE")}catch(e){toast("請改用「下載 .md」")}};
+$("copyBtn").onclick=async()=>{if(blocked())return;try{await navigator.clipboard.writeText(md());toast("已複製")}catch(e){toast("無法複製，請改用下載")}};
+$("dlBtn").onclick=()=>{if(blocked())return;const b=new Blob([md()],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`WebConf2026-${(ui.who||"筆記").replace(/[\\/:*?"<>|]/g,"")}.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+
+try{localStorage.setItem("wc26-t","1");localStorage.removeItem("wc26-t")}catch(e){okStore=false}
+autoPick();renderAll();
+}</script>
+</body>
+</html>
