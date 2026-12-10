@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>WebConf 2026 現場筆記</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,26 +13,27 @@
    PICTURE: route strip of the day's 8 slots, coloured once a talk is picked
    COLOUR and TYPE: white cards on paper; venue colours A2 teal, F tomato, M indigo; Noto Sans TC
    LAYOUT: one column: day switch, strip, three talk cards, composer, notes, hand-in */
-:root{color-scheme:light;--bg:light-dark(#f4f2ed,#111215);--card:light-dark(#fff,#1b1d21);--ink:light-dark(#16181d,#eceae5);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#dedad1,#2c2f35);--a2:#0f8f86;--f:#e0532f;--m:#4b4fc4;--acc:#e0532f}
+:root{color-scheme:light;--bg:light-dark(#f4f2ed,#111215);--card:light-dark(#fff,#1b1d21);--ink:light-dark(#16181d,#eceae5);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#dedad1,#2c2f35);--a2:#0f8f86;--f:#e0532f;--m:#4b4fc4;--acc:#e0532f;--ff:"Noto Sans TC",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 80px}
 .top{display:flex;align-items:center;gap:10px}
 h1{font-size:18px;margin:0;font-weight:900;white-space:nowrap}
 .sync{font-size:12px;color:var(--mute)}.sync.bad{color:var(--f)}
 .days{display:flex;gap:4px;flex:1;background:var(--line);border-radius:10px;padding:3px}
-.days button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:8px;min-height:36px;font:700 14px inherit;cursor:pointer;white-space:nowrap}
+.days button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:8px;min-height:36px;font:700 14px var(--ff);cursor:pointer;white-space:nowrap}
 .sub{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .route{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0 4px}
-.slot{border:1px solid var(--line);border-radius:8px;padding:8px 2px 6px;font:700 12px/1.2 inherit;cursor:pointer;position:relative;min-height:52px;background:var(--card);color:var(--mute)}
+.slot{border:1px solid var(--line);border-radius:8px;padding:8px 2px 6px;font:700 12px/1.2 var(--ff);cursor:pointer;position:relative;min-height:52px;background:var(--card);color:var(--mute)}
 .slot.A2,.slot.F,.slot.M{color:#fff;border-color:transparent}
 .slot b{display:block;font-size:15px;font-weight:900}
 .slot.on{outline:3px solid var(--ink);outline-offset:2px}
 .slot .n{position:absolute;top:3px;right:4px;font-size:10px;background:rgba(0,0,0,.35);color:#fff;border-radius:6px;padding:0 4px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .A2{background:var(--a2)}.F{background:var(--f)}.M{background:var(--m)}
-.misc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px;font:500 13px inherit;cursor:pointer}
+.misc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px;font:500 13px var(--ff);cursor:pointer}
 .misc.on{border-color:var(--ink);font-weight:700}
 .slothead{margin:16px 0 6px;font-weight:900;font-size:15px;color:var(--mute)}
 .cards{display:grid;gap:8px}
@@ -57,11 +58,11 @@ details.guide summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14
 .guide ol{padding-left:1.2em}
 .comp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
 .kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:500 14px inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:500 14px var(--ff);cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 inherit;padding:10px;resize:vertical}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff);padding:10px;resize:vertical}
 .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
-.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font:700 15px inherit;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;font:700 15px var(--ff);cursor:pointer;background:var(--line);color:var(--ink)}
 .btn.pri{background:var(--acc);color:#fff;flex:1}
 .btn.ghost{background:transparent;border:1px solid var(--line)}
 .pickfirst{color:var(--mute);font-size:15px;text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:14px;margin:14px 0}
@@ -72,7 +73,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .k-quote{background:#b07a12}.k-share{background:var(--f)}.k-q{background:var(--m)}.k-key{background:var(--a2)}
 .nt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
 .acts{margin-left:auto;display:flex;gap:4px}
-.acts button{border:0;background:transparent;color:var(--mute);font:13px inherit;padding:6px 8px;min-height:32px;cursor:pointer;border-radius:6px}
+.acts button{border:0;background:transparent;color:var(--mute);font:13px var(--ff);padding:6px 8px;min-height:32px;cursor:pointer;border-radius:6px}
 .acts button.warn{color:#fff;background:var(--f)}
 .empty{color:var(--mute);font-size:14px;padding:12px 2px}
 .share{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
