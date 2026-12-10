@@ -79,6 +79,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .empty{color:var(--mute);font-size:14px;padding:12px 2px}
 .share{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .share h3{margin:0 0 8px;font-size:16px}
+.scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:10px;padding:3px;margin-bottom:10px}.scope button{font:inherit;font-size:13px;border:0;border-radius:8px;min-height:36px;background:transparent;color:var(--ink);cursor:pointer}.scope button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .foot.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foot.three .btn{background:#fff;color:var(--ink);border:1px solid var(--line);width:100%}
 .share label{font-size:13px;color:var(--mute);display:block}
 .share input{width:100%;max-width:280px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px inherit;padding:0 10px}
@@ -116,12 +117,12 @@ details.guide{margin:8px 0}
 
 <div class="share">
   <h3>聽完交筆記</h3>
+  <div class="scope" id="scope"><button type="button" data-x="1">Day 1 全部</button><button type="button" data-x="2">Day 2 全部</button><button type="button" data-x="0">兩天全部</button></div>
   <div class="foot three">
     <button class="btn ghost" id="shareBtn" type="button">傳送</button>
     <button class="btn ghost" id="copyBtn" type="button">複製</button>
     <button class="btn ghost" id="dlBtn" type="button">下載</button>
   </div>
-  <p class="hint">筆記只存在這支手機的瀏覽器裡，沒有上傳到任何地方。請不要用無痕模式，也不要清除瀏覽紀錄；聽完記得傳出去。照片請用手機相機拍。議程以官網 webconf.tw 為準。</p>
 </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -258,7 +259,7 @@ function renderList(){
   if(!s){$("list").innerHTML="";return}
   const arr=sessNotes(s.id).filter(n=>n.k!=="rec").reverse();
   $("list").innerHTML=`<h3>這場的筆記（${cnt(s.id)}）</h3>`+(arr.length?arr.map(n=>{
-    return `<div class="note" data-id="${n.id}"><div class="nm"><span class="k k-${n.k}">${KL[n.k]||n.k}</span><span>${hms(n.at)}</span><span class="acts">${`<button type="button" data-a="edit">編輯</button>`}<button type="button" data-a="del" class="${delArm===n.id?"warn":""}">${delArm===n.id?"確定刪除":"刪除"}</button></span></div>${n.x?`<p class="nt">${esc(n.x)}</p>`:""}</div>`}).join(""):`<div class="empty">還沒有筆記。打字後按「儲存」，或只按「標記時間」先記下時間點。</div>`);
+    return `<div class="note" data-id="${n.id}"><div class="nm"><span class="k k-${n.k}">${KL[n.k]||n.k}</span><span>${hms(n.at)}</span><span class="acts">${`<button type="button" data-a="edit">編輯</button>`}<button type="button" data-a="del" class="${delArm===n.id?"warn":""}">${delArm===n.id?"確定刪除":"刪除"}</button></span></div>${n.x?`<p class="nt">${esc(n.x)}</p>`:""}</div>`}).join(""):`<div class="empty">還沒有筆記</div>`);
 }
 function renderAll(){renderDays();renderStrip();renderSlot();renderWork();renderList()}
 
@@ -285,22 +286,26 @@ document.addEventListener("click",e=>{
   }
 });
 
+const xs=()=>ui.exp===undefined?1:ui.exp;
+function renderScope(){for(const b of $("scope").children)b.classList.toggle("on",+b.dataset.x===xs())}
+$("scope").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;ui.exp=+b.dataset.x;saveUI();renderScope()};
+const pool=()=>[...SESS.filter(s=>!xs()||s.d===xs()),MISC];
 function md(){
-  const name=(ui.who||"").trim(),out=[`# WebConf 2026 現場筆記${name?"｜"+name:""}`,""];
-  for(const s of [...SESS,MISC]){const arr=sessNotes(s.id).filter(n=>n.k!=="rec");if(!arr.length)continue;
+  const out=[`# WebConf 2026 現場筆記｜${xs()?"Day "+xs():"兩天"}`,""];
+  for(const s of pool()){const arr=sessNotes(s.id).filter(n=>n.k!=="rec");if(!arr.length)continue;
     out.push(s.d?`## Day ${s.d} ${s.t}｜${s.b} 棟｜${s.ti}`:`## ${s.ti}`,`> ${s.sp}`,"");
     for(const n of arr){out.push(`- [${hms(n.at)}｜${KL[n.k]}] ${n.x||""}`.trim())}out.push("")}
   return out.join("\n");
 }
-const blocked=()=>{if(!Object.keys(notes).length){toast("還沒有筆記");return true}return false};
+const blocked=()=>{if(!pool().some(s=>sessNotes(s.id).some(n=>n.k!=="rec"))){toast("這個範圍還沒有筆記");return true}return false};
 $("shareBtn").onclick=async()=>{if(blocked())return;const t=md();
   if(navigator.share){try{await navigator.share({title:"WebConf 2026 筆記",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(t);toast("這支手機不支援直接傳送，已複製，請貼到 LINE")}catch(e){toast("請改用「下載 .md」")}};
 $("copyBtn").onclick=async()=>{if(blocked())return;try{await navigator.clipboard.writeText(md());toast("已複製")}catch(e){toast("無法複製，請改用下載")}};
-$("dlBtn").onclick=()=>{if(blocked())return;const b=new Blob([md()],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`WebConf2026-${(ui.who||"筆記").replace(/[\\/:*?"<>|]/g,"")}.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$("dlBtn").onclick=()=>{if(blocked())return;const b=new Blob([md()],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`WebConf2026-${xs()?"Day"+xs():"全部"}-筆記.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 
 try{localStorage.setItem("wc26-t","1");localStorage.removeItem("wc26-t")}catch(e){okStore=false}
-autoPick();renderAll();
+autoPick();renderAll();renderScope();
 }</script>
 </body>
 </html>
