@@ -17,11 +17,12 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 80px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-h1{font-size:20px;margin:0;font-weight:900}
-.sync{font-size:13px;color:var(--mute)}.sync.bad{color:var(--f)}
-.days{display:flex;gap:6px;margin:12px 0 0}
-.days button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;font:700 15px inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px}
+h1{font-size:18px;margin:0;font-weight:900;white-space:nowrap}
+.sync{font-size:12px;color:var(--mute)}.sync.bad{color:var(--f)}
+.days{display:flex;gap:4px;flex:1;background:var(--line);border-radius:10px;padding:3px}
+.days button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:8px;min-height:36px;font:700 14px inherit;cursor:pointer;white-space:nowrap}
+.sub{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .route{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0 4px}
 .slot{border:1px solid var(--line);border-radius:8px;padding:8px 2px 6px;font:700 12px/1.2 inherit;cursor:pointer;position:relative;min-height:52px;background:var(--card);color:var(--mute)}
@@ -32,7 +33,7 @@ h1{font-size:20px;margin:0;font-weight:900}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .A2{background:var(--a2)}.F{background:var(--f)}.M{background:var(--m)}
 .legend{font-size:12px;color:var(--mute)}
-.misc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px inherit;cursor:pointer;margin-top:6px}
+.misc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px;font:500 13px inherit;cursor:pointer}
 .misc.on{border-color:var(--ink);font-weight:700}
 .slothead{margin:16px 0 6px;font-weight:900;font-size:15px;color:var(--mute)}
 .cards{display:grid;gap:8px}
@@ -83,16 +84,28 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:600px){.slot{font-size:10px}.slot b{font-size:13px}}
+@media(max-width:600px){
+.wrap{padding:10px 10px 60px}
+h1{font-size:15px}
+.days button{min-height:32px;font-size:13px}
+.route{gap:3px;margin:8px 0 6px}
+.slot{min-height:40px;padding:4px 1px;font-size:10px;border-radius:7px}
+.slot b{font-size:12px}
+.slot .n{top:1px;right:2px;font-size:9px;padding:0 3px}
+.slothead{margin:10px 0 6px;font-size:13px}
+.cards{gap:6px}
+.tk{padding:8px 10px;gap:1px 8px}.tk.on{padding:8px 10px}
+.tk .ti{font-size:15px}.tk .one{font-size:13px}.tk .pk{margin-top:2px}
+.comp{padding:10px;margin:10px 0}
+details.guide{margin:8px 0}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><h1>WebConf 2026 現場筆記</h1><span class="sync" id="sync"></span></div>
-<div class="days" id="days"><button type="button" data-d="1">Day 1・12/11（五）</button><button type="button" data-d="2">Day 2・12/12（六）</button></div>
+<div class="top"><h1>WebConf 筆記</h1><div class="days" id="days"><button type="button" data-d="1">Day 1・12/11</button><button type="button" data-d="2">Day 2・12/12</button></div></div>
 <div class="route" id="route" aria-label="時段"></div>
-<div class="legend">點時段 → 選一場要聽的 → 記筆記。選好的場次會換成場館顏色（M 靛藍・F 橘紅・A2 青綠），沒選的維持白底</div>
-<button type="button" class="misc" id="miscBtn">其他筆記（走廊、攤位）</button>
+<div class="sub"><span class="sync" id="sync"></span><button type="button" class="misc" id="miscBtn">其他筆記</button></div>
 
 <div id="slot"></div>
 <div id="work"></div>
@@ -219,12 +232,12 @@ function renderDays(){for(const b of $("days").children){b.classList.toggle("on"
 function renderStrip(){
   $("route").innerHTML=slotsOf(day).map(s=>{const p=ui.picks[s.id]?byId(ui.picks[s.id]):null,c=p?cnt(p.id):0,on=!misc&&slot&&slot.id===s.id;
     return `<button type="button" class="slot${p?" "+p.b:""}${on?" on":""}" data-slot="${s.id}" aria-pressed="${on}">${c?`<span class="n">${c}</span>`:""}<b>${p?p.b:"選"}</b>${s.t}</button>`}).join("");
-  const mc=cnt("misc");$("miscBtn").textContent="其他筆記（走廊、攤位）"+(mc?"（"+mc+"）":"");$("miscBtn").classList.toggle("on",misc);
+  const mc=cnt("misc");$("miscBtn").textContent="其他筆記"+(mc?"（"+mc+"）":"");$("miscBtn").classList.toggle("on",misc);
 }
 function renderSlot(){
-  if(misc){$("slot").innerHTML=`<div class="slothead">${MISC.ti}</div><div class="legend">${MISC.sp}</div>`;return}
+  if(misc){$("slot").innerHTML=`<div class="slothead">${MISC.ti}：${MISC.sp}</div>`;return}
   const pid=ui.picks[slot.id];
-  $("slot").innerHTML=`<div class="slothead">Day ${slot.d}・${slot.t}–${slot.e}　${pid?"有底色的是你選的；點別張換場，再點一次取消":"這個時段有 3 場，點一場來聽"}</div><div class="cards">`+slot.list.map(s=>{const on=pid===s.id,c=cnt(s.id);
+  $("slot").innerHTML=`<div class="slothead">Day ${slot.d}・${slot.t}–${slot.e}　${pid?"點別張換場，再點一次取消":"點一場來聽"}</div><div class="cards">`+slot.list.map(s=>{const on=pid===s.id,c=cnt(s.id);
     return `<button type="button" class="tk${on?" on "+s.b:""}" data-pick="${s.id}" aria-pressed="${on}"><span class="tag ${s.b}">${s.b}</span><span class="ti">${s.ti}</span><span class="sp">${s.sp}</span><span class="one">${s.one}</span><span class="pk">${on?"✓ 我聽這場"+(c?`・${c} 筆筆記`:"")+"（再點一次取消）":c?`${c} 筆筆記・點這裡改聽這場`:"點這裡選這場"}</span></button>`}).join("")+`</div>`;
 }
 function renderWork(){
@@ -240,7 +253,7 @@ function renderWork(){
 }
 function renderList(){
   const s=curSess(),total=Object.values(notes).filter(n=>n.k!=="rec").length;
-  const sy=$("sync");sy.textContent=okStore?`存在這支手機（共 ${total} 筆）`:"⚠ 無法存檔：請關閉無痕模式";sy.className="sync"+(okStore?"":" bad");
+  const sy=$("sync");sy.textContent=okStore?`筆記存在本機・共 ${total} 筆`:"⚠ 無法存檔：請關閉無痕模式";sy.className="sync"+(okStore?"":" bad");
   if(!s){$("list").innerHTML="";return}
   const arr=sessNotes(s.id).slice().reverse();
   $("list").innerHTML=`<h3>這場的筆記（${cnt(s.id)}）</h3>`+(arr.length?arr.map(n=>{const r=n.k!=="rec"?recStart(n):null;
