@@ -32,7 +32,6 @@ h1{font-size:18px;margin:0;font-weight:900;white-space:nowrap}
 .slot .n{position:absolute;top:3px;right:4px;font-size:10px;background:rgba(0,0,0,.35);color:#fff;border-radius:6px;padding:0 4px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .A2{background:var(--a2)}.F{background:var(--f)}.M{background:var(--m)}
-.legend{font-size:12px;color:var(--mute)}
 .misc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px;font:500 13px inherit;cursor:pointer}
 .misc.on{border-color:var(--ink);font-weight:700}
 .slothead{margin:16px 0 6px;font-weight:900;font-size:15px;color:var(--mute)}
@@ -57,7 +56,6 @@ details.guide summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:14
 .guide p,.guide ol{margin:0 0 8px;font-size:15px}
 .guide ol{padding-left:1.2em}
 .comp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
-.comp .for{font-size:13px;color:var(--mute);margin:0 0 8px}
 .kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font:500 14px inherit;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -71,7 +69,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .note{border-bottom:1px solid var(--line);padding:10px 2px}
 .nm{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}
 .k{font-weight:700;border-radius:5px;padding:0 6px;color:#fff;background:#6b6f78}
-.k-quote{background:#b07a12}.k-share{background:var(--f)}.k-q{background:var(--m)}.k-key{background:var(--a2)}.k-rec{background:#c0392b}
+.k-quote{background:#b07a12}.k-share{background:var(--f)}.k-q{background:var(--m)}.k-key{background:var(--a2)}
 .nt{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
 .acts{margin-left:auto;display:flex;gap:4px}
 .acts button{border:0;background:transparent;color:var(--mute);font:13px inherit;padding:6px 8px;min-height:32px;cursor:pointer;border-radius:6px}
@@ -81,10 +79,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .share h3{margin:0 0 8px;font-size:16px}
 .scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);border-radius:10px;padding:3px;margin-bottom:10px}.scope button{font:inherit;font-size:13px;border:0;border-radius:8px;min-height:36px;background:transparent;color:var(--ink);cursor:pointer}.scope button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .foot.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foot.three .btn{background:#fff;color:var(--ink);border:1px solid var(--line);width:100%}
-.share label{font-size:13px;color:var(--mute);display:block}
-.share input{width:100%;max-width:280px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px inherit;padding:0 10px}
 .foot{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -201,18 +196,18 @@ const KINDS=[["key","重點"],["quote","金句"],["q","疑問"]];
 const KL={key:"重點",quote:"金句",share:"想分享",q:"疑問",mark:"時間標記"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LS="wc26-notes-v2",LSUI="wc26-ui-v2";
+const LS="wc26-notes-v2",LSUI="wc26-ui-v2",LSD="wc26-draft-v1";
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let notes=ls.get(LS,{});
 let ui=ls.get(LSUI,{});
+let drafts=ls.get(LSD,{});
 // first open: Day 1 pre-picked route (can be changed or cancelled)
 ui.picks=ui.picks||{"d1-0910":"d1-0910-A2","d1-1005":"d1-1005-F","d1-1100":"d1-1100-M","d1-1155":"d1-1155-F","d1-1330":"d1-1330-A2","d1-1425":"d1-1425-A2","d1-1520":"d1-1520-F","d1-1615":"d1-1615-F"};ui.kind=ui.kind||"key";
 let day=1,slot=null,misc=false,editId=null,delArm=null,okStore=true;
 
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)};
-const hms=ms=>new Date(ms).toLocaleTimeString("zh-TW",{hour12:false});
+const hms=ms=>new Date(ms).toLocaleTimeString("zh-TW",{hour12:false,hour:"2-digit",minute:"2-digit"});
 const pad=n=>String(n).padStart(2,"0");
-const dur=ms=>{const s=Math.max(0,Math.round(ms/1000));return (s>=3600?Math.floor(s/3600)+":":"")+pad(Math.floor(s%3600/60))+":"+pad(s%60)};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(notes));okStore=true}catch(e){okStore=false}};
 const saveUI=()=>ls.set(LSUI,ui);
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -250,8 +245,8 @@ function renderWork(){
   const g=s.det?`<details class="guide"><summary>講題重點與聽講問題</summary><p>${s.det.ab}</p><h3>聽講時注意</h3><ol>${s.det.q.map(x=>"<li>"+x+"</li>").join("")}</ol></details>`:"";
   $("work").innerHTML=g+`<div class="comp"><div class="kinds">${KINDS.map(([k,l])=>`<button type="button" class="chip${ui.kind===k?" on":""}" data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join("")}</div>
   <textarea id="txt" placeholder="記下重點…（存檔會自動加上時間）"></textarea>
-  <div class="row"><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div></div>`;
-  if(editId&&notes[editId])$("txt").value=notes[editId].x||"";
+  <div class="row">${editId?`<button class="btn ghost" id="cancelBtn" type="button">取消</button>`:""}<button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div></div>`;
+  $("txt").value=editId&&notes[editId]?notes[editId].x||"":drafts[s.id]||"";
 }
 function renderList(){
   const s=curSess(),total=Object.values(notes).filter(n=>n.k!=="rec").length;
@@ -261,21 +256,23 @@ function renderList(){
   $("list").innerHTML=`<h3>這場的筆記（${cnt(s.id)}）</h3>`+(arr.length?arr.map(n=>{
     return `<div class="note" data-id="${n.id}"><div class="nm"><span class="k k-${n.k}">${KL[n.k]||n.k}</span><span>${hms(n.at)}</span><span class="acts">${`<button type="button" data-a="edit">編輯</button>`}<button type="button" data-a="del" class="${delArm===n.id?"warn":""}">${delArm===n.id?"確定刪除":"刪除"}</button></span></div>${n.x?`<p class="nt">${esc(n.x)}</p>`:""}</div>`}).join(""):`<div class="empty">還沒有筆記</div>`);
 }
-function renderAll(){renderDays();renderStrip();renderSlot();renderWork();renderList()}
+function renderAll(){renderDays();renderStrip();renderSlot();renderWork();renderList();if(typeof renderScope==="function")renderScope()}
 
 function put(n){notes[n.id]=n;save();renderStrip();renderSlot();renderList()}
 function add(k,x){const s=curSess();if(!s)return;
   if(editId&&notes[editId]){const n={...notes[editId],x,k:k||notes[editId].k};editId=null;put(n);renderWork()}
-  else{put({id:nid(),s:s.id,k,x,at:Date.now()});$("txt").value=""}
+  else{put({id:nid(),s:s.id,k,x,at:Date.now()});$("txt").value="";delete drafts[s.id];ls.set(LSD,drafts)}
 }
 
+document.addEventListener("input",e=>{if(e.target.id!=="txt"||editId)return;const s=curSess();if(!s)return;const v=e.target.value;if(v)drafts[s.id]=v;else delete drafts[s.id];ls.set(LSD,drafts)});
 document.addEventListener("click",e=>{
-  const db=e.target.closest("#days button");if(db){day=+db.dataset.d;const L=slotsOf(day);go(L.find(x=>x.id===ui.slot)||L[0]);return}
+  const db=e.target.closest("#days button");if(db){day=+db.dataset.d;exp=null;const L=slotsOf(day);go(L.find(x=>x.id===ui.slot)||L[0]);return}
   const sl=e.target.closest("[data-slot]");if(sl){go(SLOTS[sl.dataset.slot]);return}
   if(e.target.closest("#miscBtn")){misc=true;editId=null;renderAll();return}
   if(e.target.id==="swapBtn"){swap=!swap;renderSlot();return}
   const pk=e.target.closest("[data-pick]");if(pk){if(ui.picks[slot.id]===pk.dataset.pick){delete ui.picks[slot.id];toast("已取消，這場的筆記還在")}else{ui.picks[slot.id]=pk.dataset.pick;swap=false}saveUI();editId=null;renderAll();return}
   const ch=e.target.closest(".chip");if(ch){ui.kind=ch.dataset.k;saveUI();for(const c of document.querySelectorAll(".chip")){c.classList.toggle("on",c===ch);c.setAttribute("aria-pressed",c===ch)}$("txt").focus();return}
+  if(e.target.id==="cancelBtn"){editId=null;renderWork();return}
   if(e.target.id==="saveBtn"){const x=$("txt").value.trim();if(!x&&!editId){toast("先寫點東西");return}add(ui.kind,x);return}
   const a=e.target.closest("[data-a]");
   if(a){const id=a.closest(".note").dataset.id,n=notes[id];
@@ -285,9 +282,9 @@ document.addEventListener("click",e=>{
   }
 });
 
-const xs=()=>ui.exp===undefined?1:ui.exp;
+let exp=null;const xs=()=>exp===null?day:exp;
 function renderScope(){for(const b of $("scope").children)b.classList.toggle("on",+b.dataset.x===xs())}
-$("scope").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;ui.exp=+b.dataset.x;saveUI();renderScope()};
+$("scope").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;exp=+b.dataset.x;renderScope()};
 const pool=()=>[...SESS.filter(s=>!xs()||s.d===xs()),MISC];
 function md(){
   const out=[`# WebConf 2026 現場筆記｜${xs()?"Day "+xs():"兩天"}`,""];
@@ -299,13 +296,13 @@ function md(){
 const blocked=()=>{if(!pool().some(s=>sessNotes(s.id).some(n=>n.k!=="rec"))){toast("這個範圍還沒有筆記");return true}return false};
 $("shareBtn").onclick=async()=>{if(blocked())return;const t=md();
   if(navigator.share){try{await navigator.share({title:"WebConf 2026 筆記",text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(t);toast("這支手機不支援直接傳送，已複製，請貼到 LINE")}catch(e){toast("請改用「下載 .md」")}};
+  try{await navigator.clipboard.writeText(t);toast("這支手機不支援直接傳送，已複製，請貼到 LINE")}catch(e){toast("請改用「下載」")}};
 $("copyBtn").onclick=async()=>{if(blocked())return;try{await navigator.clipboard.writeText(md());toast("已複製")}catch(e){toast("無法複製，請改用下載")}};
 $("dlBtn").onclick=()=>{if(blocked())return;const b=new Blob([md()],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`WebConf2026-${xs()?"Day"+xs():"全部"}-筆記.md`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 
 try{localStorage.setItem("wc26-t","1");localStorage.removeItem("wc26-t")}catch(e){okStore=false}
 if(!KINDS.some(k=>k[0]===ui.kind))ui.kind="key";
-autoPick();renderAll();renderScope();
+autoPick();renderAll();
 }</script>
 </body>
 </html>
