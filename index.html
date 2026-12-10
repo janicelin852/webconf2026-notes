@@ -250,7 +250,7 @@ function renderWork(){
   const g=s.det?`<details class="guide"><summary>講題重點與聽講問題</summary><p>${s.det.ab}</p><h3>聽講時注意</h3><ol>${s.det.q.map(x=>"<li>"+x+"</li>").join("")}</ol></details>`:"";
   $("work").innerHTML=g+`<div class="comp"><div class="kinds">${KINDS.map(([k,l])=>`<button type="button" class="chip${ui.kind===k?" on":""}" data-k="${k}" aria-pressed="${ui.kind===k}">${l}</button>`).join("")}</div>
   <textarea id="txt" placeholder="記下重點…（存檔會自動加上時間）"></textarea>
-  <div class="row"><button class="btn ghost" id="markBtn" type="button">標記時間</button><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div></div>`;
+  <div class="row"><button class="btn pri" id="saveBtn" type="button">${editId?"更新":"儲存"}</button></div></div>`;
   if(editId&&notes[editId])$("txt").value=notes[editId].x||"";
 }
 function renderList(){
@@ -276,8 +276,7 @@ document.addEventListener("click",e=>{
   if(e.target.id==="swapBtn"){swap=!swap;renderSlot();return}
   const pk=e.target.closest("[data-pick]");if(pk){if(ui.picks[slot.id]===pk.dataset.pick){delete ui.picks[slot.id];toast("已取消，這場的筆記還在")}else{ui.picks[slot.id]=pk.dataset.pick;swap=false}saveUI();editId=null;renderAll();return}
   const ch=e.target.closest(".chip");if(ch){ui.kind=ch.dataset.k;saveUI();for(const c of document.querySelectorAll(".chip")){c.classList.toggle("on",c===ch);c.setAttribute("aria-pressed",c===ch)}$("txt").focus();return}
-  if(e.target.id==="saveBtn"){const x=$("txt").value.trim();if(!x&&!editId){toast("先寫點東西，或按「標記時間」");return}add(ui.kind,x);return}
-  if(e.target.id==="markBtn"){add("mark",$("txt").value.trim());toast("已標記 "+hms(Date.now()));return}
+  if(e.target.id==="saveBtn"){const x=$("txt").value.trim();if(!x&&!editId){toast("先寫點東西");return}add(ui.kind,x);return}
   const a=e.target.closest("[data-a]");
   if(a){const id=a.closest(".note").dataset.id,n=notes[id];
     if(a.dataset.a==="edit"){editId=id;if(KINDS.some(k=>k[0]===n.k))ui.kind=n.k;renderWork();$("txt").focus();return}
